@@ -27,7 +27,7 @@ cd edgeverify
 python3 -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
 pip install -e ".[cpu]"
 
-edgeverify demo --budget-ms 10
+edgeverify demo --budget-ms 8
 ```
 
 The demo builds a MobileNetV2-shaped model (random weights, no download needed), profiles it,
