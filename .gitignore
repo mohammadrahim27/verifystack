@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.edgeverify_cache/
+edgeverify_out/
+edgeverify_demo/
+models/
+*.engine
+*.onnx
+.pytest_cache/
+venv/
+.venv/
