@@ -4,11 +4,11 @@ import os
 import numpy as np
 import pytest
 
-from edgeverify import profiler, tuner, verifier
-from edgeverify.backends import get_backend
-from edgeverify.cli import main
-from edgeverify.data import read_input_specs, synthetic_samples
-from edgeverify.stats import latency_stats
+from verifystack import profiler, tuner, verifier
+from verifystack.backends import get_backend
+from verifystack.cli import main
+from verifystack.data import read_input_specs, synthetic_samples
+from verifystack.stats import latency_stats
 
 
 def test_stats_percentiles_and_misses():
@@ -94,7 +94,7 @@ def test_tensorrt_backend_plumbing_with_fake_trt(small_model, tmp_path):
 
 
 def test_rule_based_diagnoser_int8():
-    from edgeverify.agent import RuleBasedDiagnoser
+    from verifystack.agent import RuleBasedDiagnoser
     props = RuleBasedDiagnoser().diagnose({"backend": "ort-cpu", "stage": "accuracy",
                                            "config": {"precision": "int8"},
                                            "model_summary": {"first_nodes": ["a"], "last_nodes": ["z"]}})

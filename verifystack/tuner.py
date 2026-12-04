@@ -17,9 +17,9 @@ import os
 import time
 import traceback
 
-from edgeverify import agent as agent_mod
-from edgeverify import verifier
-from edgeverify.backends import BackendUnavailable, config_key, get_backend
+from verifystack import agent as agent_mod
+from verifystack import verifier
+from verifystack.backends import BackendUnavailable, config_key, get_backend
 
 
 class CostModel(object):
@@ -47,7 +47,7 @@ def _reference(model_path, backends, cache_dir, samples):
 
 
 def tune(model_path, backend_names, samples, calib_samples, policy, runs=200, warmup=20, rate_hz=None,
-         diagnoser=None, apply_fixes=True, max_trials=None, cost_model=None, cache_dir=".edgeverify_cache",
+         diagnoser=None, apply_fixes=True, max_trials=None, cost_model=None, cache_dir=".verifystack_cache",
          log=print):
     cost_model = cost_model or CostModel()
     diagnoser = diagnoser or agent_mod.RuleBasedDiagnoser()

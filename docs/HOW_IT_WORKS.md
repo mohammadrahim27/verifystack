@@ -1,4 +1,4 @@
-# How edgeverify works, in plain English
+# How verifystack works, in plain English
 
 ## The problem
 
@@ -8,7 +8,7 @@ settings. Lower precision (FP16, INT8) makes models faster but can quietly chang
 And speed isn't one number: a model that usually takes 10 ms but sometimes takes 40 ms can make
 the flight controller act on a late answer.
 
-edgeverify answers three questions for any model on any supported chip:
+verifystack answers three questions for any model on any supported chip:
 1. **How fast is it, including the slow outliers?** (profiler)
 2. **Is the optimized model still the same model, and always on time?** (verifier)
 3. **Which settings give the best worst-case speed that still passes?** (tuner)
@@ -29,7 +29,7 @@ edgeverify answers three questions for any model on any supported chip:
   ONNX Runtime for CPUs, QNN for Qualcomm, HailoRT for Hailo).
 - **ONNX**: a standard file format for models. Every backend here reads it.
 
-## Layer 1: profiler (`edgeverify/profiler.py`)
+## Layer 1: profiler (`verifystack/profiler.py`)
 
 1. Warm up: run the model a few times without timing it (the first runs are slow while caches
    and clocks settle).
@@ -42,7 +42,7 @@ edgeverify answers three questions for any model on any supported chip:
    *where* the time goes.
 5. Save everything, raw timings included, with details of the device it ran on.
 
-## Layer 2: verifier (`edgeverify/verifier.py`), the core of the product
+## Layer 2: verifier (`verifystack/verifier.py`), the core of the product
 
 1. Run the **original** model in FP32 on the same inputs. That's the reference: the "truth".
 2. Run the **optimized** model on the same inputs.
@@ -56,7 +56,7 @@ edgeverify answers three questions for any model on any supported chip:
 This is what a customer would pay for: a signed-off answer to "can I ship this model on this
 chip with these settings?"
 
-## Layer 3: backends (`edgeverify/backends/`)
+## Layer 3: backends (`verifystack/backends/`)
 
 Every engine is wrapped in the same small interface (`base.py`):
 - `availability()`: can it run on this machine? If not, why not.
@@ -70,7 +70,7 @@ and which only change speed (threads), so it doesn't re-check accuracy needlessl
 If you write your own compiler, it can become a backend too: wrap it in this interface and the
 profiler, verifier and tuner work on it unchanged.
 
-## Layer 4: tuner (`edgeverify/tuner.py`)
+## Layer 4: tuner (`verifystack/tuner.py`)
 
 1. Compute the reference outputs once.
 2. For each backend and each config: build it, verify it, record the result.
@@ -83,7 +83,7 @@ Today it tries every config because the lists are short. The `CostModel` class i
 search much bigger spaces (per-layer precision, operator fusion choices, thread pinning)
 without timing everything. Every real measurement is fed back to it through `update()`.
 
-## Layer 5: diagnoser (`edgeverify/agent.py`), designed, rules only for now
+## Layer 5: diagnoser (`verifystack/agent.py`), designed, rules only for now
 
 When a config fails, the tuner hands the failure (stage, config, error text, verifier report,
 model summary) to a `Diagnoser`, which returns proposed fixes as config changes. Each proposed

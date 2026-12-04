@@ -12,7 +12,7 @@ import os
 
 import numpy as np
 
-from edgeverify.backends.base import Backend, BackendUnavailable, CompiledModel, cache_path
+from verifystack.backends.base import Backend, BackendUnavailable, CompiledModel, cache_path
 
 
 def _import_ort():
@@ -139,7 +139,7 @@ class OrtCpuBackend(Backend):
                     space.append({"precision": precision, "threads": t, "spin": spin})
         return space
 
-    def prepare(self, model_path, config, calib_samples=None, cache_dir=".edgeverify_cache"):
+    def prepare(self, model_path, config, calib_samples=None, cache_dir=".verifystack_cache"):
         ok, why = self.availability()
         if not ok:
             raise BackendUnavailable(why)
@@ -167,7 +167,7 @@ class OrtCudaBackend(OrtCpuBackend):
     def config_space(self):
         return [{"precision": "fp32"}]
 
-    def prepare(self, model_path, config, calib_samples=None, cache_dir=".edgeverify_cache"):
+    def prepare(self, model_path, config, calib_samples=None, cache_dir=".verifystack_cache"):
         ok, why = self.availability()
         if not ok:
             raise BackendUnavailable(why)

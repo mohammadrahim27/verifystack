@@ -15,7 +15,7 @@ import os
 
 import numpy as np
 
-from edgeverify.backends.base import Backend, BackendUnavailable, CompiledModel, cache_path
+from verifystack.backends.base import Backend, BackendUnavailable, CompiledModel, cache_path
 
 
 def _imports():
@@ -247,7 +247,7 @@ class TensorRTBackend(Backend):
             space.append({"precision": "int8"})
         return space
 
-    def prepare(self, model_path, config, calib_samples=None, cache_dir=".edgeverify_cache"):
+    def prepare(self, model_path, config, calib_samples=None, cache_dir=".verifystack_cache"):
         trt, cuda = _imports()
         cfg = dict(config)
         if calib_samples:

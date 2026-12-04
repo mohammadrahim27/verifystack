@@ -1,9 +1,9 @@
 __pycache__/
 *.pyc
 *.egg-info/
-.edgeverify_cache/
-edgeverify_out/
-edgeverify_demo/
+.verifystack_cache/
+verifystack_out/
+verifystack_demo/
 models/
 *.engine
 *.onnx

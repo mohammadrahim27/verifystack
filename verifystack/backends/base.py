@@ -1,7 +1,7 @@
 """The backend interface (layer 3).
 
 Every chip/engine (ONNX Runtime on a CPU, TensorRT on a Jetson GPU, Qualcomm
-QNN, Hailo, ...) is wrapped in a Backend. The rest of edgeverify (profiler,
+QNN, Hailo, ...) is wrapped in a Backend. The rest of verifystack (profiler,
 verifier, tuner) only talks to this interface, so adding a new chip means
 writing one new file in this folder and nothing else.
 
@@ -37,7 +37,7 @@ class Backend(object):
         """List of config dicts the autotuner may try on this backend."""
         return [self.default_config()]
 
-    def prepare(self, model_path, config, calib_samples=None, cache_dir=".edgeverify_cache"):
+    def prepare(self, model_path, config, calib_samples=None, cache_dir=".verifystack_cache"):
         """Optimize/compile the model for this config and return a CompiledModel."""
         raise NotImplementedError
 

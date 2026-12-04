@@ -1,13 +1,13 @@
-"""Command line interface.  Run `edgeverify --help` or `python3 -m edgeverify --help`."""
+"""Command line interface.  Run `verifystack --help` or `python3 -m verifystack --help`."""
 import argparse
 import json
 import os
 import sys
 
-from edgeverify import __version__, profiler, tuner, verifier
-from edgeverify.backends import BACKENDS, config_key, get_backend
-from edgeverify.data import load_samples, parse_shape_overrides, read_input_specs
-from edgeverify.stats import format_stats
+from verifystack import __version__, profiler, tuner, verifier
+from verifystack.backends import BACKENDS, config_key, get_backend
+from verifystack.data import load_samples, parse_shape_overrides, read_input_specs
+from verifystack.stats import format_stats
 
 
 def _parse_config(text, backend):
@@ -57,13 +57,13 @@ def cmd_backends(args):
 
 
 def cmd_make_model(args):
-    from edgeverify.models import make_mobilenet_v2
+    from verifystack.models import make_mobilenet_v2
     path = make_mobilenet_v2(args.out, resolution=args.resolution)
     print("wrote", path, "(MobileNetV2 structure, random weights)")
 
 
 def cmd_fetch_model(args):
-    from edgeverify.models import fetch_model
+    from verifystack.models import fetch_model
     print("wrote", fetch_model(args.name, args.out))
 
 
@@ -151,7 +151,7 @@ def cmd_demo(args):
     """make a model -> list backends -> profile -> tune. Everything on this machine."""
     model = os.path.join(args.out_dir, "mobilenetv2_random.onnx")
     if not os.path.exists(model):
-        from edgeverify.models import make_mobilenet_v2
+        from verifystack.models import make_mobilenet_v2
         make_mobilenet_v2(model)
         print("made demo model", model)
     common = ["--samples", "16", "--runs", str(args.runs), "--cache-dir", args.cache_dir]
@@ -177,7 +177,7 @@ def _add_common(p, model=True):
     p.add_argument("--warmup", type=int, default=30, help="untimed inferences first")
     p.add_argument("--rate-hz", type=float, help="run at a fixed frame rate (e.g. 30) instead of back to back")
     p.add_argument("--budget-ms", type=float, help="timing budget per inference, e.g. 33 for 30 fps")
-    p.add_argument("--cache-dir", default=".edgeverify_cache")
+    p.add_argument("--cache-dir", default=".verifystack_cache")
 
 
 def _add_policy(p):
@@ -191,7 +191,7 @@ def _add_policy(p):
 
 
 def build_parser():
-    ap = argparse.ArgumentParser(prog="edgeverify", description="Fast, verified, predictable ML on edge chips.")
+    ap = argparse.ArgumentParser(prog="verifystack", description="Fast, verified, predictable ML on edge chips.")
     ap.add_argument("--version", action="version", version=__version__)
     sub = ap.add_subparsers(dest="cmd")
 
@@ -233,15 +233,15 @@ def build_parser():
     p.add_argument("--backends", help="comma list, default: every backend that is ready here")
     p.add_argument("--max-trials", type=int)
     p.add_argument("--no-fixes", action="store_true", help="don't try the diagnoser's proposed fixes")
-    p.add_argument("--out-dir", default="edgeverify_out")
+    p.add_argument("--out-dir", default="verifystack_out")
     p.set_defaults(fn=cmd_tune)
 
     p = sub.add_parser("demo", help="run the whole pipeline on a demo model on this machine")
-    p.add_argument("--out-dir", default="edgeverify_demo")
+    p.add_argument("--out-dir", default="verifystack_demo")
     p.add_argument("--backends", default="ort-cpu")
     p.add_argument("--budget-ms", type=float)
     p.add_argument("--runs", type=int, default=200)
-    p.add_argument("--cache-dir", default=".edgeverify_cache")
+    p.add_argument("--cache-dir", default=".verifystack_cache")
     p.set_defaults(fn=cmd_demo)
     return ap
 

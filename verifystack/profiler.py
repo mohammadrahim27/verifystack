@@ -15,7 +15,7 @@ import platform
 import sys
 import time
 
-from edgeverify.stats import latency_stats
+from verifystack.stats import latency_stats
 
 _clock = time.perf_counter
 

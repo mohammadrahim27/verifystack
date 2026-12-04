@@ -1,8 +1,8 @@
 """Backend registry. To add a chip: write a Backend subclass and add it to BACKENDS."""
-from edgeverify.backends.base import Backend, BackendUnavailable, CompiledModel, config_key
-from edgeverify.backends.ort_backend import OrtCpuBackend, OrtCudaBackend
-from edgeverify.backends.stubs import HailoBackend, QnnBackend
-from edgeverify.backends.tensorrt_backend import TensorRTBackend
+from verifystack.backends.base import Backend, BackendUnavailable, CompiledModel, config_key
+from verifystack.backends.ort_backend import OrtCpuBackend, OrtCudaBackend
+from verifystack.backends.stubs import HailoBackend, QnnBackend
+from verifystack.backends.tensorrt_backend import TensorRTBackend
 
 BACKENDS = [OrtCpuBackend, OrtCudaBackend, TensorRTBackend, QnnBackend, HailoBackend]
 

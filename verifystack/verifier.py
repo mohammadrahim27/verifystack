@@ -15,7 +15,7 @@ measured value and its limit, so a failure says exactly what went wrong.
 """
 import numpy as np
 
-from edgeverify import profiler
+from verifystack import profiler
 
 
 class Policy(object):

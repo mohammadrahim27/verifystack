@@ -1,4 +1,4 @@
-# edgeverify
+# verifystack
 
 Make an ML model run **fast and on time, every time** on the chip inside a drone or robot, and
 **prove** that the optimized model still gives the same answers.
@@ -8,10 +8,10 @@ Hailo). It sits on top of them and adds what they don't give you:
 
 | Layer | What it does | Command |
 |---|---|---|
-| 1. Profiler | Times thousands of runs on the device: p50, **p99, worst case, jitter**, slowest layers | `edgeverify profile` |
-| 2. Verifier | Checks the optimized model matches the original (cosine, max error, top-1) **and** meets a timing budget. Prints PASS/FAIL with reasons | `edgeverify verify` |
-| 3. Backends | One interface over many engines/chips: `ort-cpu`, `ort-cuda`, `tensorrt`, stubs for `qnn` and `hailo` | `edgeverify backends` |
-| 4. Autotuner | Tries precision (FP32/FP16/INT8), threads and other settings, verifies each, and picks the **lowest p99** that passes | `edgeverify tune` |
+| 1. Profiler | Times thousands of runs on the device: p50, **p99, worst case, jitter**, slowest layers | `verifystack profile` |
+| 2. Verifier | Checks the optimized model matches the original (cosine, max error, top-1) **and** meets a timing budget. Prints PASS/FAIL with reasons | `verifystack verify` |
+| 3. Backends | One interface over many engines/chips: `ort-cpu`, `ort-cuda`, `tensorrt`, stubs for `qnn` and `hailo` | `verifystack backends` |
+| 4. Autotuner | Tries precision (FP32/FP16/INT8), threads and other settings, verifies each, and picks the **lowest p99** that passes | `verifystack tune` |
 | 5. Diagnoser | When a setting fails, explains why and proposes a fix, which then has to pass the verifier. Simple rules today; the interface is ready for an LLM | runs inside `tune` |
 
 Plain-English explanation of each part: [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md).
@@ -22,12 +22,12 @@ Running on a Jetson Nano: [docs/JETSON_NANO.md](docs/JETSON_NANO.md).
 Needs Python 3.6 or newer.
 
 ```bash
-git clone https://github.com/mohammadrahim27/edgeverify.git
-cd edgeverify
+git clone https://github.com/mohammadrahim27/verifystack.git
+cd verifystack
 python3 -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
 pip install -e ".[cpu]"
 
-edgeverify demo --budget-ms 8
+verifystack demo --budget-ms 8
 ```
 
 The demo builds a MobileNetV2-shaped model (random weights, no download needed), profiles it,
@@ -48,26 +48,26 @@ How to read it:
 - **cosine** compares outputs with the original model: 1.0 means identical.
 - INT8 fails the accuracy check here because the demo model has *random* weights, which quantize
   badly. That's the verifier doing its job: it refuses to ship a fast model that gives wrong
-  answers. With a trained model INT8 usually passes (try `edgeverify fetch-model mobilenetv2`).
+  answers. With a trained model INT8 usually passes (try `verifystack fetch-model mobilenetv2`).
 - Same precision with different speed settings can give very different p99 (compare `spin=True`
   and `spin=False` above). That is exactly the timing unpredictability this tool exists to measure.
 
 ## Commands
 
 ```bash
-edgeverify backends                                   # what can run on this machine?
-edgeverify make-model --out models/demo.onnx          # offline demo model
-edgeverify fetch-model mobilenetv2 --out models/mnv2.onnx   # trained model (needs internet)
+verifystack backends                                   # what can run on this machine?
+verifystack make-model --out models/demo.onnx          # offline demo model
+verifystack fetch-model mobilenetv2 --out models/mnv2.onnx   # trained model (needs internet)
 
 # 1. profile: timing + slowest layers. --rate-hz 30 simulates a 30 fps camera
-edgeverify profile models/mnv2.onnx --backend ort-cpu --runs 1000 --layers --out profile.json
+verifystack profile models/mnv2.onnx --backend ort-cpu --runs 1000 --layers --out profile.json
 
 # 2. verify one setting against the original FP32 model, with a 33 ms budget (30 fps)
-edgeverify verify models/mnv2.onnx --backend ort-cpu --config precision=int8 --budget-ms 33
+verifystack verify models/mnv2.onnx --backend ort-cpu --config precision=int8 --budget-ms 33
 
 # 4. search every setting on every available backend, save the best one
-edgeverify tune models/mnv2.onnx --budget-ms 33 --out-dir results/
-edgeverify profile models/mnv2.onnx --config results/best_config.json   # reuse the winner
+verifystack tune models/mnv2.onnx --budget-ms 33 --out-dir results/
+verifystack profile models/mnv2.onnx --config results/best_config.json   # reuse the winner
 ```
 
 Useful options:
@@ -89,7 +89,7 @@ Anything exported to ONNX works. For a YOLO detector, on your laptop:
 ```bash
 pip install ultralytics
 yolo export model=yolov8n.pt format=onnx opset=12 imgsz=320     # opset 12 works with the Nano's TensorRT 8.2
-edgeverify tune yolov8n.onnx --no-top1 --budget-ms 50
+verifystack tune yolov8n.onnx --no-top1 --budget-ms 50
 ```
 
 ## Tests
@@ -106,7 +106,7 @@ the steps in [docs/JETSON_NANO.md](docs/JETSON_NANO.md) on the device.
 ## Project layout
 
 ```
-edgeverify/
+verifystack/
   cli.py            command line
   profiler.py       layer 1
   verifier.py       layer 2

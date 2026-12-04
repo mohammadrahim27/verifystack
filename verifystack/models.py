@@ -97,7 +97,7 @@ def make_mobilenet_v2(out_path, resolution=224, num_classes=1000, width=1.0, see
         [helper.make_tensor_value_info("input", TensorProto.FLOAT, [1, 3, resolution, resolution])],
         [helper.make_tensor_value_info("logits", TensorProto.FLOAT, [1, num_classes])], inits)
     model = helper.make_model(graph, opset_imports=[helper.make_opsetid("", opset)],
-                              producer_name="edgeverify")
+                              producer_name="verifystack")
     model.ir_version = 7  # readable by older runtimes (TensorRT 8.2, onnxruntime 1.10)
     onnx.checker.check_model(model)
     _normalize_classifier(model, resolution, rng)

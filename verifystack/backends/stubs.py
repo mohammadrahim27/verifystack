@@ -14,7 +14,7 @@ Hailo (Hailo-8 / 8L, e.g. on Raspberry Pi 5 drone builds):
   Run with HailoRT (hailo_platform.VDevice / InferVStreams).
   The compiler runs on an x86 Linux PC, the .hef runs on the device.
 """
-from edgeverify.backends.base import Backend
+from verifystack.backends.base import Backend
 
 
 class QnnBackend(Backend):

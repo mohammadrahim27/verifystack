@@ -2,7 +2,7 @@
 from setuptools import find_packages, setup
 
 setup(
-    name="edgeverify",
+    name="verifystack",
     version="0.1.0",
     description="Make ML models run fast and predictably on edge chips: profile, verify, tune.",
     packages=find_packages(exclude=["tests"]),
@@ -14,5 +14,5 @@ setup(
         "images": ["pillow"],
         "dev": ["pytest"],
     },
-    entry_points={"console_scripts": ["edgeverify=edgeverify.cli:main"]},
+    entry_points={"console_scripts": ["verifystack=verifystack.cli:main"]},
 )

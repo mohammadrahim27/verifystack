@@ -1,4 +1,4 @@
-"""edgeverify: make ML models run fast *and predictably* on edge chips.
+"""verifystack: make ML models run fast *and predictably* on edge chips.
 
 Layers (see docs/HOW_IT_WORKS.md):
   1. profiler  - measures latency on the device, focusing on worst case / p99
