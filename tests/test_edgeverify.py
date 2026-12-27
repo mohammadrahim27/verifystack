@@ -74,25 +74,6 @@ def test_cli_profile_and_verify(small_model, tmp_path):
     assert e.value.code == 0
 
 
-def test_tensorrt_backend_plumbing_with_fake_trt(small_model, tmp_path):
-    from tests import fake_trt
-    fake_trt.install(fast_int8=True)
-    try:
-        b = get_backend("tensorrt")
-        assert b.availability()[0]
-        assert [c["precision"] for c in b.config_space()] == ["fp32", "fp16", "int8"]
-        samples = synthetic_samples(read_input_specs(small_model), 3)
-        ref = get_backend("ort-cpu").prepare(small_model, {"precision": "fp32"})
-        for prec in ("fp16", "int8"):
-            c = b.prepare(small_model, {"precision": prec}, calib_samples=samples, cache_dir=str(tmp_path))
-            rep = verifier.verify(ref, c, samples, verifier.Policy(budget_ms=1e6), runs=5, warmup=1)
-            assert rep["passed"], rep["checks"]
-            layers = c.layer_profile(samples, runs=2)
-            assert layers[0]["layer"] == "fake_layer_a"
-    finally:
-        fake_trt.uninstall()
-
-
 def test_rule_based_diagnoser_int8():
     from verifystack.agent import RuleBasedDiagnoser
     props = RuleBasedDiagnoser().diagnose({"backend": "ort-cpu", "stage": "accuracy",

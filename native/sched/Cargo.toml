@@ -1,0 +1,13 @@
+[package]
+name = "vs_sched"
+version = "0.1.0"
+edition = "2021"
+description = "Deadline scheduler for several AI jobs sharing one accelerator"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+opt-level = 3
+lto = true
+panic = "abort"

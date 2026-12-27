@@ -11,6 +11,7 @@ What happens in prepare():
      Jetson). With precision=int8 it calibrates 8-bit scales on your samples.
   3. The engine is saved in the cache folder, so the slow build only happens once.
 """
+import contextlib
 import os
 
 import numpy as np
@@ -150,6 +151,7 @@ class _LayerTimer(object):
 class TrtCompiledModel(CompiledModel):
     def __init__(self, trt, cuda, engine_path):
         self.trt, self.cuda = trt, cuda
+        self.cuda_context = cuda.Context.get_current()
         runtime = trt.Runtime(_logger(trt))
         with open(engine_path, "rb") as f:
             self.engine = runtime.deserialize_cuda_engine(f.read())
@@ -184,6 +186,15 @@ class TrtCompiledModel(CompiledModel):
             if self.new_api:
                 self.context.set_tensor_address(name, int(dev))
             (self.inputs if is_input else self.outputs).append((name, host, dev, shape))
+
+    @contextlib.contextmanager
+    def in_thread(self):
+        """CUDA only works in a thread after the thread has been given the context."""
+        self.cuda_context.push()
+        try:
+            yield
+        finally:
+            self.cuda.Context.pop()
 
     def _execute(self, sync_for_profiler=False):
         if sync_for_profiler:

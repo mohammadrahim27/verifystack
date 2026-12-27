@@ -13,9 +13,11 @@ Hailo). It sits on top of them and adds what they don't give you:
 | 3. Backends | One interface over many engines/chips: `ort-cpu`, `ort-cuda`, `tensorrt`, stubs for `qnn` and `hailo` | `verifystack backends` |
 | 4. Autotuner | Tries precision (FP32/FP16/INT8), threads and other settings, verifies each, and picks the **lowest p99** that passes | `verifystack tune` |
 | 5. Diagnoser | When a setting fails, explains why and proposes a fix, which then has to pass the verifier. Simple rules today; the interface is ready for an LLM | runs inside `tune` |
+| 6. Runtime | Runs several models at once and keeps the critical ones on time, using lighter versions when the chip is overloaded | `verifystack overload` |
 
 Plain-English explanation of each part: [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md).
-Running on a Jetson Nano: [docs/JETSON_NANO.md](docs/JETSON_NANO.md).
+Running several models at once: [docs/RUNTIME.md](docs/RUNTIME.md).
+Running on a Jetson: [Orin Nano Super](docs/JETSON_ORIN_NANO.md), [original Nano](docs/JETSON_NANO.md).
 
 ## Try it on your laptop (5 minutes)
 
@@ -99,9 +101,8 @@ pip install -e ".[cpu,dev]"
 pytest -q
 ```
 
-The TensorRT tests use a small fake of the TensorRT/pycuda API (`tests/fake_trt.py`), so they
-check our code's plumbing on any machine. They do not prove TensorRT itself works: for that run
-the steps in [docs/JETSON_NANO.md](docs/JETSON_NANO.md) on the device.
+Nothing is faked. The TensorRT tests need a real NVIDIA board and are skipped elsewhere; the
+runtime tests need `./native/build.sh` first. On a board, run `./scripts/board_check.sh`.
 
 ## Project layout
 
@@ -113,7 +114,13 @@ verifystack/
   backends/         layer 3: base.py (interface), ort_backend.py, tensorrt_backend.py, stubs.py
   tuner.py          layer 4 (+ CostModel hook for a future learned cost model)
   agent.py          layer 5 (Diagnoser interface, rule-based version, LLM stub)
+  runtime.py        layer 6: overload test and job loop
+  native.py         Python side of native/
   stats.py, data.py, models.py
+native/
+  sched/            deadline scheduler (Rust)
+  kernels/          camera frame to model input (C++ and ARM assembly)
+scripts/board_check.sh
 tests/
 docs/
 ```

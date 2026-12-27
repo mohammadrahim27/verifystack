@@ -6,6 +6,7 @@ setup(
     version="0.1.0",
     description="Make ML models run fast and predictably on edge chips: profile, verify, tune.",
     packages=find_packages(exclude=["tests"]),
+    package_data={"verifystack": ["_lib/*.so"]},
     python_requires=">=3.6",
     install_requires=["numpy"],
     extras_require={

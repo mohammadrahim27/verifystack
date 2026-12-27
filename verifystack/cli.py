@@ -164,6 +164,46 @@ def cmd_demo(args):
     main(["tune", model, "--out-dir", args.out_dir, "--backends", args.backends] + budget + common)
 
 
+def cmd_overload(args):
+    from verifystack import runtime
+    path = args.jobs
+    if args.demo:
+        path = runtime.make_demo(args.demo_dir, args.backend, args.cache_dir)
+        print("wrote", path, "(edit it and run `verifystack overload {}`)".format(path))
+    if not path:
+        sys.exit("give a jobs file, or use --demo")
+    with open(path) as f:
+        spec = json.load(f)
+    jobs = runtime.load_jobs(spec, os.path.dirname(os.path.abspath(path)), args.cache_dir)
+    policy = verifier.Policy(min_cosine=args.min_cosine, min_top1=None)
+    modes = [m for m in runtime.MODES if m in args.modes.split(",")]
+    if not modes:
+        sys.exit("--modes must name at least one of " + ", ".join(runtime.MODES))
+    rep = runtime.overload(jobs, args.seconds, modes, args.margin, args.max_miss_rate, policy, args.cache_dir)
+    print(runtime.format_overload(rep))
+    _write(args.out, rep)
+    sys.exit(0 if rep["passed"] else 1)
+
+
+def cmd_kernels(args):
+    import numpy as np
+    from verifystack import native
+    frame = np.random.RandomState(0).randint(0, 256, (args.height, args.width, 3)).astype(np.uint8)
+    out = native.preprocess(frame)
+    ref = native.preprocess(frame, reference=True)
+    same = np.array_equal(out, ref)
+    print("camera frame {}x{} -> model input, {}".format(args.width, args.height, native.preprocess_impl()))
+    for name, kw in (("this chip's version", {}), ("plain C++", {"reference": True})):
+        t = []
+        for _ in range(300):
+            a = profiler._clock()
+            native.preprocess(frame, out=out, **kw)
+            t.append((profiler._clock() - a) * 1000)
+        print("  {:<20} p50 {:.3f} ms  p99 {:.3f} ms".format(name, *np.percentile(t, [50, 99])))
+    print("RESULT:", "PASS (identical output)" if same else "FAIL (outputs differ)")
+    sys.exit(0 if same else 1)
+
+
 def _add_common(p, model=True):
     if model:
         p.add_argument("model", help="path to an .onnx model")
@@ -235,6 +275,25 @@ def build_parser():
     p.add_argument("--no-fixes", action="store_true", help="don't try the diagnoser's proposed fixes")
     p.add_argument("--out-dir", default="verifystack_out")
     p.set_defaults(fn=cmd_tune)
+
+    p = sub.add_parser("overload", help="layer 6: run several jobs at once and see which ones miss deadlines")
+    p.add_argument("jobs", nargs="?", help="jobs file, see docs/RUNTIME.md")
+    p.add_argument("--demo", action="store_true", help="make a jobs file that overloads this machine, and run it")
+    p.add_argument("--demo-dir", default="verifystack_demo/overload")
+    p.add_argument("--backend", help="backend for --demo (default: tensorrt if it works here, else ort-cpu)")
+    p.add_argument("--seconds", type=float, default=20, help="length of each mode")
+    p.add_argument("--modes", default="threads,fifo,deadline")
+    p.add_argument("--margin", type=int, default=10, help="safety margin on model costs, in percent")
+    p.add_argument("--max-miss-rate", type=float, default=0.01, help="allowed for critical jobs")
+    p.add_argument("--min-cosine", type=float, default=0.99)
+    p.add_argument("--cache-dir", default=".verifystack_cache")
+    p.add_argument("--out", help="write the JSON report here")
+    p.set_defaults(fn=cmd_overload)
+
+    p = sub.add_parser("kernels", help="check and time the native camera kernel on this chip")
+    p.add_argument("--width", type=int, default=640)
+    p.add_argument("--height", type=int, default=480)
+    p.set_defaults(fn=cmd_kernels)
 
     p = sub.add_parser("demo", help="run the whole pipeline on a demo model on this machine")
     p.add_argument("--out-dir", default="verifystack_demo")
