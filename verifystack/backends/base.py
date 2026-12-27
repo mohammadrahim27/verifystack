@@ -8,6 +8,7 @@ writing one new file in this folder and nothing else.
 A *config* is a plain dict of settings, e.g. {"precision": "fp16"}. Each
 backend says which configs it supports via config_space().
 """
+import contextlib
 import hashlib
 import json
 import os
@@ -58,6 +59,11 @@ class CompiledModel(object):
         """Per-layer timing. Returns a list of {"layer", "op", "mean_ms"} dicts, slowest first,
         or None if the backend can't report it."""
         return None
+
+    @contextlib.contextmanager
+    def in_thread(self):
+        """Wrap use from a thread other than the one that built the model."""
+        yield
 
     def close(self):
         pass

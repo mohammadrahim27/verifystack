@@ -4,8 +4,7 @@ This guide is for the **original Jetson Nano** (4 GB or 2 GB). Its last supporte
 JetPack 4.6.x, which means **Ubuntu 18.04, Python 3.6, CUDA 10.2, TensorRT 8.2**. verifystack is
 written to work within those limits.
 
-If you have a **Jetson Orin Nano** instead (JetPack 5/6, Python 3.8/3.10, TensorRT 8.5/10), the
-same steps work, and INT8 is available too.
+If you have a **Jetson Orin Nano**, use [JETSON_ORIN_NANO.md](JETSON_ORIN_NANO.md) instead.
 
 Check what you have:
 
@@ -119,8 +118,7 @@ time separately.
 
 ## What has and hasn't been tested
 
-- Tested: everything on a laptop CPU with ONNX Runtime; the TensorRT code paths against a fake
-  TensorRT 8.2 API (`tests/fake_trt.py`); the code is checked to need nothing newer than Python 3.6.
+- Tested: everything on a laptop CPU with ONNX Runtime.
 - **Not yet tested on a real Jetson.** The TensorRT backend follows the TensorRT 8.2 Python API
   (and the newer TensorRT 10 API), but the first real run on your Nano is the real test. If
   something fails, save the full error text: that's exactly the kind of failure layer 5 is meant

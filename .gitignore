@@ -10,3 +10,8 @@ models/
 .pytest_cache/
 venv/
 .venv/
+native/build/
+native/sched/target/
+verifystack/_lib/
+board_results/
+native/sched/Cargo.lock
